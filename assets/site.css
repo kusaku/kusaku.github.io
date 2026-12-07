@@ -859,11 +859,74 @@ html.dark .soundcloud-popup {
 }
 
 .soundcloud-timeline input {
-  accent-color: var(--sc-accent);
+  --sc-knob: 1rem;
+  --sc-rail: 0.25rem;
+  appearance: none;
+  background: none;
   filter: var(--sc-element-filter-shadow);
   cursor: pointer;
+  height: 1.5rem;
+  margin: 0;
   min-width: 0;
   width: 100%;
+}
+
+@media (pointer: coarse) {
+  .soundcloud-timeline input {
+    --sc-knob: 1.375rem;
+    --sc-rail: 0.375rem;
+    height: 2.75rem;
+  }
+}
+
+/* Painted by hand: Safari ignores accent-color on the knob. --sc-progress (0–1) comes from player.js. */
+.soundcloud-timeline input::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--sc-accent) calc(var(--sc-knob) / 2 + (100% - var(--sc-knob)) * var(--sc-progress, 0)), var(--sc-border) 0);
+  border-radius: var(--sc-rail);
+  height: var(--sc-rail);
+}
+
+.soundcloud-timeline input::-moz-range-track {
+  background: var(--sc-border);
+  border-radius: var(--sc-rail);
+  height: var(--sc-rail);
+}
+
+.soundcloud-timeline input::-moz-range-progress {
+  background: var(--sc-accent);
+  border-radius: var(--sc-rail);
+  height: var(--sc-rail);
+}
+
+.soundcloud-timeline input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--sc-accent);
+  border-radius: 50%;
+  height: var(--sc-knob);
+  margin-top: calc((var(--sc-rail) - var(--sc-knob)) / 2);
+  width: var(--sc-knob);
+}
+
+.soundcloud-timeline input::-moz-range-thumb {
+  background: var(--sc-accent);
+  border: 0;
+  border-radius: 50%;
+  height: var(--sc-knob);
+  width: var(--sc-knob);
+}
+
+.soundcloud-timeline input:focus-visible {
+  outline: none;
+}
+
+.soundcloud-timeline input:focus-visible::-webkit-slider-thumb {
+  outline: -webkit-focus-ring-color auto 1px;
+  outline-offset: 2px;
+}
+
+.soundcloud-timeline input:focus-visible::-moz-range-thumb {
+  outline: auto;
+  outline-offset: 2px;
 }
 
 .soundcloud-tracks {
@@ -872,7 +935,23 @@ html.dark .soundcloud-popup {
   max-height: 15rem;
   overscroll-behavior: contain;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+}
+
+/* A styled ::-webkit-scrollbar replaces the hard-to-grab macOS overlay; Chrome ignores it once scrollbar-* is set. */
+.soundcloud-tracks::-webkit-scrollbar {
+  width: 0.5rem;
+}
+
+.soundcloud-tracks::-webkit-scrollbar-thumb {
+  background: var(--sc-accent);
+  border-radius: 0.25rem;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .soundcloud-tracks {
+    scrollbar-color: var(--sc-accent) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 .soundcloud-track {
@@ -947,7 +1026,7 @@ html.dark .soundcloud-popup {
   flex: 0 0 auto;
 }
 
-.soundcloud-player-page .soundcloud-tracks {
+:is(.soundcloud-player-page, .soundcloud-widget-panel) .soundcloud-tracks {
   flex: 1 1 auto;
   max-height: none;
   min-height: 0;
@@ -984,13 +1063,6 @@ html.dark .soundcloud-popup {
   margin-bottom: 0;
   max-height: min(42rem, calc(100vh - 7.5rem));
   min-height: 0;
-}
-
-.soundcloud-widget-panel .soundcloud-tracks {
-  flex: 1 1 auto;
-  max-height: none;
-  min-height: 0;
-  touch-action: pan-y;
 }
 
 .soundcloud-widget.is-open .soundcloud-mini {
@@ -1260,7 +1332,6 @@ html.dark .soundcloud-popup {
   .soundcloud-widget.is-open .soundcloud-tracks {
     flex: 1 1 0;
     min-height: 4rem;
-    overflow-y: auto;
   }
 
   .soundcloud-widget.is-open .soundcloud-widget-panel .soundcloud-shell {

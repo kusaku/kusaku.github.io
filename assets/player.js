@@ -113,9 +113,15 @@
       button.title = label;
     };
 
+    const showProgress = (seconds) => {
+      elapsed.textContent = formatTime(seconds);
+      progress.style.setProperty('--sc-progress', progress.value / progress.max);
+      progress.setAttribute('aria-valuetext', `${elapsed.textContent} of ${duration.textContent}`);
+    };
+
     const setProgressTime = (seconds, totalSeconds) => {
       progress.value = totalSeconds ? String(Math.round((seconds / totalSeconds) * 1000)) : '0';
-      elapsed.textContent = formatTime(seconds);
+      showProgress(seconds);
     };
 
     const resizeSpectrum = () => {
@@ -829,7 +835,7 @@
 
     progress.addEventListener('input', () => {
       isSeeking = true;
-      elapsed.textContent = formatTime(getSeekTime());
+      showProgress(getSeekTime());
     });
     progress.addEventListener('change', () => {
       resumeTime = getSeekTime();
